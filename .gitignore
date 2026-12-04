@@ -1,0 +1,11 @@
+# Compiled executables
+*.exe
+*.o
+*.obj
+
+# Build directories
+build/
+cmake-build-*/
+
+# IDE temporary files
+.vscode/*.log
