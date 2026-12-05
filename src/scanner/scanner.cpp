@@ -1,4 +1,5 @@
 #include "scanner.hpp"
+#include "file_analysis.hpp"
 #include <vector>
 #include <algorithm>
 #include <filesystem>
@@ -51,12 +52,20 @@ ScanResult scan_directory(const std::string& target_path){
             else if (entry.is_regular_file()) {
                 result.file_count++;
                 auto extension = entry.path().extension().string();
+                
+                SourceFile source_file;
+                source_file.path = entry.path().string();
+                source_file.line_count = 0;
+                source_file.category = classify_file(entry.path());
 
-                if (is_source_file(extension)){
-                    SourceFile source_file;
-                    source_file.path = entry.path().string();
-                    source_file.line_count = 0;
-                    result.source_count++;
+                if (    source_file.category == FileCategory::Source ||
+                        source_file.category == FileCategory::Header ||
+                        source_file.category == FileCategory::Test ||
+                        source_file.category == FileCategory::Documentation) {
+
+
+                    if (is_source_file(extension)) result.source_count++;
+                    
                     
                     std::ifstream file(entry.path());
 
@@ -67,8 +76,8 @@ ScanResult scan_directory(const std::string& target_path){
                         source_file.line_count++;
                     }
 
-                    result.source_files.push_back(source_file);
                 }
+                result.source_files.push_back(source_file);
             }
 
             else {

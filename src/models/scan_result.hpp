@@ -2,9 +2,18 @@
 #include <string>
 #include <vector>
 
+enum class FileCategory{
+    Source,
+    Header,
+    Test,
+    Configuration,
+    Documentation,
+    Unknown
+};
 struct SourceFile {
     std::string path;
     int line_count;
+    FileCategory category = FileCategory::Unknown;
 };
 
 struct ScanResult {
