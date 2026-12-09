@@ -1,6 +1,46 @@
+import { useRef, useState } from "react";
+import type { ChangeEvent } from "react";
 import "./App.css";
 
 function App() {
+  const [repository, setRepository] = useState<FileList | null>(null);
+
+  const directoryInputRef = useRef<HTMLInputElement>(null);
+
+  function handleOpenRepository() {
+    const input = directoryInputRef.current;
+
+    if (!input) return;
+
+    input.setAttribute("webkitdirectory", "");
+    input.click();
+  }
+
+  function handleRepositorySelection(event: ChangeEvent<HTMLInputElement>) {
+    const files = event.currentTarget.files;
+
+    if (!files || files.length === 0) return;
+
+    setRepository(files);
+  }
+  const repositoryName = repository
+    ? repository[0].webkitRelativePath.split("/")[0]
+    : null;
+
+  const fileExtensions = repository
+    ? Array.from(repository).reduce(
+        (extensions, file) => {
+          const extension = file.name.split(".").pop();
+
+          if (extension && extension !== file.name) {
+            extensions[extension] = (extensions[extension] ?? 0) + 1;
+          }
+          return extensions;
+        },
+        {} as Record<string, number>,
+      )
+    : {};
+
   return (
     <div className="app">
       <aside className="sidebar">
@@ -41,6 +81,13 @@ function App() {
       </aside>
 
       <main className="main-content">
+        <input
+          ref={directoryInputRef}
+          type="file"
+          multiple
+          hidden
+          onChange={handleRepositorySelection}
+        />
         <header className="page-header">
           <p>Overview</p>
         </header>
@@ -48,16 +95,39 @@ function App() {
         <div className="page-content">
           <section className="project-overview">
             <p className="eyebrow">REPOSITORY OVERVIEW</p>
-            <h1>My Repository</h1>
-            <p className="project-description">Your codebase at a glance.</p>
+            <h1>{repositoryName ?? "My Repository"}</h1>
+            <p className="project-description">
+              {repositoryName
+                ? "Your repository is ready to explore."
+                : "Your codebase at a glance."}
+            </p>
           </section>
 
           <section className="repository-section">
-            <h2>No repository open</h2>
-            <p>Choose a local repository to start analyzing.</p>
-            <button className="open-repository-button">Open repository</button>
-          </section>
+            <h2>{repositoryName ?? "No repository open"}</h2>
 
+            <p>
+              {repository
+                ? `${repository.length} files selected.`
+                : "Choose a local repository to start analyzing."}
+            </p>
+
+            <button
+              className="open-repository-button"
+              onClick={handleOpenRepository}
+            >
+              {repository ? "Change repository" : "Open repository"}
+            </button>
+          </section>
+          <section className="file-types-section">
+            <h2>File types</h2>
+
+            {Object.entries(fileExtensions).map(([extension, count]) => (
+              <p key={extension}>
+                .{extension} — {count} files
+              </p>
+            ))}
+          </section>
           <section className="exploration-section">
             <h2>Explore</h2>
 

@@ -121,7 +121,7 @@ button:disabled {
     background 160ms ease,
     color 160ms ease,
     transform 160ms ease,
-    border-color 160ms ease
+    border-color 160ms ease;
 
   position: relative;
   overflow: hidden;
@@ -337,14 +337,6 @@ button:disabled {
     background 180ms ease;
 }
 
-.exploration-card h3 {
-  font-size: 16px;
-  font-weight: 600;
-}
-
-.exploration-card p {
-  font-size: 16px;
-}
 
 .exploration-card-heading {
   display: flex;
