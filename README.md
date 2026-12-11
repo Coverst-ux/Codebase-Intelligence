@@ -23,15 +23,16 @@ Codebase Intelligence is a desktop application (currently a website) that helps 
 The project consists of two main parts:
 
 - **Frontend:** Built with React and TypeScript, using Vite. It allows users to select a repository, inspect its files, classify them, and view repository statistics.
-- **C++ Scanner:** A separate implementation using the C++ filesystem library. It traverses directories, classifies files, counts lines, and collects repository information.
+- **C++ Scanner:** A separate implementation using the C++ filesystem library. It traverses directories, classifies files, counts lines, and collects repository information 
 
 ### Challenges
 
-Some of the challenges during development included:
-- Handling nested directories and filtering ignored folders.
-- Classifying files based on their extensions and names.
-- Counting lines and collecting repository statistics.
-- Designing an interface that presents repository information clearly.
+Some of the challenges I faced were:
+- Handling nested directories and filtering ignored folders 
+- Classifying files based on their extensions and names 
+- Counting lines and collecting repository statistics 
+- Designing an interface that presents repository information clearly
+  
 ## AI DISCLOSURE
 AI was used to help me in specific parts of the frontend as I'm not too great in terms of UI development, and some debugging specifically the frontend inflating the number of files.
 
