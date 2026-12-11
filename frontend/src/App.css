@@ -137,7 +137,7 @@ button:disabled {
   color: var(--text-primary);
 }
 
-.nav-item:active{
+.nav-item:active {
   transform: scale(0.98);
   background: var(--background-active);
 }
@@ -230,7 +230,7 @@ button:disabled {
   flex-shrink: 0;
 }
 
-.settings-button::before{
+.settings-button::before {
   width: 2px;
 }
 
@@ -337,7 +337,6 @@ button:disabled {
     background 180ms ease;
 }
 
-
 .exploration-card-heading {
   display: flex;
   align-items: center;
@@ -392,4 +391,28 @@ button:disabled {
 .open-repository-button:focus-visible {
   outline: 2px solid var(--accent-primary);
   outline-offset: 3px;
+}
+
+.extension-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 12px;
+  border-bottom: 1px solid #2a2a2a;
+  font-size: 13px;
+}
+
+.extension-item span:first-child {
+  color: #d1d5db;
+  font-weight: 500;
+}
+
+.extension-item span:last-child {
+  color: #888;
+  font-variant-numeric: tabular-nums;
+}
+.extension-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 16px;
 }

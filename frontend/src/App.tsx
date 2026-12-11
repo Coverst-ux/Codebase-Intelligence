@@ -3,6 +3,8 @@ import type { ChangeEvent } from "react";
 import "./App.css";
 
 function App() {
+  const ignoredDirectories = [".git", "node_modules", "build"];
+
   const [repository, setRepository] = useState<FileList | null>(null);
 
   const directoryInputRef = useRef<HTMLInputElement>(null);
@@ -28,17 +30,24 @@ function App() {
     : null;
 
   const fileExtensions = repository
-    ? Array.from(repository).reduce(
-        (extensions, file) => {
-          const extension = file.name.split(".").pop();
+    ? Array.from(repository)
+        .filter((repositoryFile) => {
+          const filePathParts = repositoryFile.webkitRelativePath.split("/");
+          return !filePathParts.some((part) =>
+            ignoredDirectories.includes(part),
+          );
+        })
+        .reduce(
+          (extensions, file) => {
+            const extension = file.name.split(".").pop();
 
-          if (extension && extension !== file.name) {
-            extensions[extension] = (extensions[extension] ?? 0) + 1;
-          }
-          return extensions;
-        },
-        {} as Record<string, number>,
-      )
+            if (extension && extension !== file.name) {
+              extensions[extension] = (extensions[extension] ?? 0) + 1;
+            }
+            return extensions;
+          },
+          {} as Record<string, number>,
+        )
     : {};
 
   return (
@@ -111,6 +120,11 @@ function App() {
                 ? `${repository.length} files selected.`
                 : "Choose a local repository to start analyzing."}
             </p>
+            <p>
+              {repository
+                ? `${Object.keys(fileExtensions).length} different file types.`
+                : ""}
+            </p>
 
             <button
               className="open-repository-button"
@@ -122,11 +136,18 @@ function App() {
           <section className="file-types-section">
             <h2>File types</h2>
 
-            {Object.entries(fileExtensions).map(([extension, count]) => (
-              <p key={extension}>
-                .{extension} — {count} files
-              </p>
-            ))}
+            <div className="extension-list">
+              {Object.entries(fileExtensions)
+                .sort((a, b) => b[1] - a[1])
+                .map(([extension, count]) => (
+                  <div className="extension-item" key={extension}>
+                    <span>.{extension}</span>
+                    <span>
+                      {count} {count === 1 ? "file" : "files"}
+                    </span>
+                  </div>
+                ))}
+            </div>
           </section>
           <section className="exploration-section">
             <h2>Explore</h2>

@@ -2,17 +2,83 @@
 
 Have you ever looked at someone else's codebase or even your own and asked yourself "How the hell does this even work?" This is what Codebase Intelligence was made for. 
 
-Codebase Intelligence is a desktop application that helps you understand unfamiliar and complex codebases by analyzing the structure of a repo.
+Codebase Intelligence is a desktop application (currently a website) that helps you understand unfamiliar and complex codebases by analyzing the structure of a repo.
 
+![Screenshot](image.png)
 ## Tech Stack
 #### Currently used
-- C++ 
+- C++ (yet to be linked to the frontend)
+- Typescript (React)
 
 #### Potential future technologies (subject to change)
 - Tree-sitter library
 - Tauri 2 framework
 - Rust
-- Typescript (Svelte)
 - Cloud hosted AI model for semantic analysis
 
-## TO BE CONTINUED
+
+## How It Was Made
+
+The project consists of two main parts:
+
+- **Frontend:** Built with React and TypeScript, using Vite. It allows users to select a repository, inspect its files, classify them, and view repository statistics.
+- **C++ Scanner:** A separate implementation using the C++ filesystem library. It traverses directories, classifies files, counts lines, and collects repository information.
+
+### Challenges
+
+Some of the challenges during development included:
+- Handling nested directories and filtering ignored folders.
+- Classifying files based on their extensions and names.
+- Counting lines and collecting repository statistics.
+- Designing an interface that presents repository information clearly.
+## AI DISCLOSURE
+AI was used to help me in specific parts of the frontend as I'm not too profound in UI development or frontend as a whole, and some debugging specifically the frontend inflating the number of files.
+
+## Installation & Development
+
+### Prerequisites
+- [Node.js](https://nodejs.org/) (includes npm)
+- Git
+
+### Setup
+
+1. Clone the repository:
+
+```bash
+git clone https://github.com/Coverst-ux/Codebase-Intelligence.git
+```
+
+2. Navigate to the frontend directory:
+
+```bash
+cd Codebase-Intelligence/frontend
+```
+
+3. Install dependencies:
+
+```bash
+npm install
+```
+
+4. Start the development server:
+
+```bash
+npm run dev
+```
+
+5. Open the local URL printed in your terminal (usually `http://localhost:5173`).
+
+### Building
+
+To create a production build:
+
+```bash
+npm run build
+```
+
+The generated files will be placed in the `dist` directory.
+
+### Other Commands
+
+- `npm run lint`  Check the code for linting issues.
+- `npm run preview` Preview the production build locally.
