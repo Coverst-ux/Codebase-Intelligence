@@ -4,12 +4,13 @@ Have you ever looked at someone else's codebase or even your own and asked yours
 
 Codebase Intelligence is a desktop application (currently a website) that helps you understand unfamiliar and complex codebases by analyzing the structure of a repo.
 
+## [Demo Link](https://codebase-intelligence-x4wx.onrender.com/)
 ![Screenshot](image.png)
 ## Tech Stack
 #### Currently used
 - C++ (yet to be linked to the frontend)
 - Typescript (React)
-
+- Vite
 #### Potential future technologies (subject to change)
 - Tree-sitter library
 - Tauri 2 framework
@@ -32,7 +33,7 @@ Some of the challenges during development included:
 - Counting lines and collecting repository statistics.
 - Designing an interface that presents repository information clearly.
 ## AI DISCLOSURE
-AI was used to help me in specific parts of the frontend as I'm not too profound in UI development or frontend as a whole, and some debugging specifically the frontend inflating the number of files.
+AI was used to help me in specific parts of the frontend as I'm not too great in terms of UI development, and some debugging specifically the frontend inflating the number of files.
 
 ## Installation & Development
 
