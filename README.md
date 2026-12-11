@@ -34,8 +34,7 @@ Some of the challenges I faced were:
 - Designing an interface that presents repository information clearly
   
 ## AI DISCLOSURE
-AI was used to help me in specific parts of the frontend as I'm not too great in terms of UI development, and some debugging specifically the frontend inflating the number of files.
-
+AI was used to help me in specific parts of the frontend as I'm not too great in terms of UI development, and some debugging specifically the frontend inflating the number of files. It also helped me with learning some C++ concepts such as .path()
 ## Installation & Development
 
 ### Prerequisites
