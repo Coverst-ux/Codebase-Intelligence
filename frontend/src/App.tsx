@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import type { ChangeEvent } from "react";
+import Structure from "./components/Structure";
 import "./App.css";
 
 function App() {
@@ -8,6 +9,8 @@ function App() {
   const [repository, setRepository] = useState<FileList | null>(null);
 
   const directoryInputRef = useRef<HTMLInputElement>(null);
+
+  const [activePage, setActivePage] = useState("Overview");
 
   function handleOpenRepository() {
     const input = directoryInputRef.current;
@@ -72,10 +75,22 @@ function App() {
         <nav className="sidebar-nav">
           <p className="nav-label">WORKSPACE</p>
 
-          <a className="nav-item active">Overview</a>
-          <a className="nav-item">Structure</a>
-          <a className="nav-item">Dependencies</a>
-          <a className="nav-item">Insights</a>
+          <button
+            className={`nav-item ${activePage === "Overview" ? "active" : ""}`}
+            onClick={() => setActivePage("Overview")}
+          >
+            Overview
+          </button>
+
+          <button
+            className={`nav-item ${activePage === "Structure" ? "active" : ""}`}
+            onClick={() => setActivePage("Structure")}
+          >
+            Structure
+          </button>
+
+          <button className="nav-item"> Dependencies </button>
+          <button className="nav-item"> Insights </button>
         </nav>
 
         <div className="sidebar-bottom">
@@ -100,96 +115,99 @@ function App() {
         <header className="page-header">
           <p>Overview</p>
         </header>
+        {activePage === "Overview" ? (
+          <div className="page-content">
+            <section className="project-overview">
+              <p className="eyebrow">REPOSITORY OVERVIEW</p>
+              <h1>{repositoryName ?? "My Repository"}</h1>
+              <p className="project-description">
+                {repositoryName
+                  ? "Your repository is ready to explore."
+                  : "Your codebase at a glance."}
+              </p>
+            </section>
 
-        <div className="page-content">
-          <section className="project-overview">
-            <p className="eyebrow">REPOSITORY OVERVIEW</p>
-            <h1>{repositoryName ?? "My Repository"}</h1>
-            <p className="project-description">
-              {repositoryName
-                ? "Your repository is ready to explore."
-                : "Your codebase at a glance."}
-            </p>
-          </section>
+            <section className="repository-section">
+              <h2>{repositoryName ?? "No repository open"}</h2>
 
-          <section className="repository-section">
-            <h2>{repositoryName ?? "No repository open"}</h2>
+              <p>
+                {repository
+                  ? `${repository.length} files selected.`
+                  : "Choose a local repository to start analyzing."}
+              </p>
+              <p>
+                {repository
+                  ? `${Object.keys(fileExtensions).length} different file types.`
+                  : ""}
+              </p>
 
-            <p>
-              {repository
-                ? `${repository.length} files selected.`
-                : "Choose a local repository to start analyzing."}
-            </p>
-            <p>
-              {repository
-                ? `${Object.keys(fileExtensions).length} different file types.`
-                : ""}
-            </p>
+              <button
+                className="open-repository-button"
+                onClick={handleOpenRepository}
+              >
+                {repository ? "Change repository" : "Open repository"}
+              </button>
+            </section>
+            <section className="file-types-section">
+              <h2>File types</h2>
 
-            <button
-              className="open-repository-button"
-              onClick={handleOpenRepository}
-            >
-              {repository ? "Change repository" : "Open repository"}
-            </button>
-          </section>
-          <section className="file-types-section">
-            <h2>File types</h2>
+              <div className="extension-list">
+                {Object.entries(fileExtensions)
+                  .sort((a, b) => b[1] - a[1])
+                  .map(([extension, count]) => (
+                    <div className="extension-item" key={extension}>
+                      <span>.{extension}</span>
+                      <span>
+                        {count} {count === 1 ? "file" : "files"}
+                      </span>
+                    </div>
+                  ))}
+              </div>
+            </section>
+            <section className="exploration-section">
+              <h2>Explore</h2>
 
-            <div className="extension-list">
-              {Object.entries(fileExtensions)
-                .sort((a, b) => b[1] - a[1])
-                .map(([extension, count]) => (
-                  <div className="extension-item" key={extension}>
-                    <span>.{extension}</span>
-                    <span>
-                      {count} {count === 1 ? "file" : "files"}
-                    </span>
+              <div className="exploration-grid">
+                <div className="exploration-card">
+                  <div className="exploration-card-heading">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                      <path d="M3 10h18" />
+                    </svg>
+                    <h3>Files</h3>
                   </div>
-                ))}
-            </div>
-          </section>
-          <section className="exploration-section">
-            <h2>Explore</h2>
-
-            <div className="exploration-grid">
-              <div className="exploration-card">
-                <div className="exploration-card-heading">
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-                    <path d="M3 10h18" />
-                  </svg>
-                  <h3>Files</h3>
+                  <p>Explore your repository's structure.</p>
                 </div>
-                <p>Explore your repository's structure.</p>
-              </div>
 
-              <div className="exploration-card">
-                <div className="exploration-card-heading">
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M8 12h8M13 9l3-3M13 15l3 3" />
-                    <circle cx="5" cy="12" r="3" />
-                    <circle cx="19" cy="5" r="3" />
-                    <circle cx="19" cy="19" r="3" />
-                  </svg>
-                  <h3>Dependencies</h3>
+                <div className="exploration-card">
+                  <div className="exploration-card-heading">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M8 12h8M13 9l3-3M13 15l3 3" />
+                      <circle cx="5" cy="12" r="3" />
+                      <circle cx="19" cy="5" r="3" />
+                      <circle cx="19" cy="19" r="3" />
+                    </svg>
+                    <h3>Dependencies</h3>
+                  </div>
+                  <p>Understand how components connect.</p>
                 </div>
-                <p>Understand how components connect.</p>
-              </div>
 
-              <div className="exploration-card">
-                <div className="exploration-card-heading">
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M4 19V5M4 19h16" />
-                    <path d="m7 15 4-4 3 2 5-7" />
-                  </svg>
-                  <h3>Insights</h3>
+                <div className="exploration-card">
+                  <div className="exploration-card-heading">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M4 19V5M4 19h16" />
+                      <path d="m7 15 4-4 3 2 5-7" />
+                    </svg>
+                    <h3>Insights</h3>
+                  </div>
+                  <p>Discover complexity and potential issues.</p>
                 </div>
-                <p>Discover complexity and potential issues.</p>
               </div>
-            </div>
-          </section>
-        </div>
+            </section>
+          </div>
+        ) : activePage === "Structure" ? (
+          <Structure />
+        ) : null}
       </main>
     </div>
   );
