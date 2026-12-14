@@ -32,6 +32,14 @@ function App() {
     ? repository[0].webkitRelativePath.split("/")[0]
     : null;
 
+  const filteredFiles = repository
+    ? Array.from(repository).filter((file) => {
+        const filePathParts = file.webkitRelativePath.split("/");
+
+        return !filePathParts.some((part) => ignoredDirectories.includes(part));
+      })
+    : [];
+
   const fileExtensions = repository
     ? Array.from(repository)
         .filter((repositoryFile) => {
@@ -206,7 +214,7 @@ function App() {
             </section>
           </div>
         ) : activePage === "Structure" ? (
-          <Structure />
+          <Structure files={filteredFiles} />
         ) : null}
       </main>
     </div>
