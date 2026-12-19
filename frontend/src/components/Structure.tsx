@@ -1,5 +1,5 @@
 import { useState } from "react";
-
+import { Folder, FolderOpen, File as FileIcon } from "lucide-react";
 interface StructureProps {
   files: File[];
 }
@@ -12,18 +12,37 @@ interface TreeNode {
 
 function TreeItem({ node }: { node: TreeNode }) {
   const [isExpanded, setIsExpanded] = useState(false);
+
   return (
-    <div style={{ paddingLeft: "20px" }}>
-      <div onClick={() => setIsExpanded(!isExpanded)}>
-        {node.type === "folder" ? (isExpanded ? "📂" : "📁") : "📄"} {node.name}
+    <div className="tree-node">
+      <div
+        className="tree-item"
+        onClick={() => node.type === "folder" && setIsExpanded(!isExpanded)}
+      >
+        {node.type === "folder" ? (
+          isExpanded ? (
+            <FolderOpen className="folder-icon" size={17} />
+          ) : (
+            <Folder className="folder-icon" size={17} />
+          )
+        ) : (
+          <FileIcon className="file-icon" size={16} />
+        )}
+        <span>{node.name}</span>
       </div>
-      {isExpanded &&
-        node.children.map((child) => (
-          <TreeItem key={child.name} node={child} />
-        ))}
+
+      {isExpanded && node.children.length > 0 && (
+        <div className="tree-children">
+          {node.children.map((child) => (
+            <TreeItem key={child.name} node={child} />
+          ))}
+        </div>
+      )}
     </div>
   );
 }
+
+
 function Structure({ files }: StructureProps) {
   const tree: TreeNode[] = [];
   files.forEach((File) => {
