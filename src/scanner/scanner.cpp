@@ -1,11 +1,8 @@
 #include "scanner.hpp"
-#include "file_analysis.hpp"
+#include "../analysis/file_analysis.hpp"
 #include <vector>
-#include <algorithm>
 #include <filesystem>
 #include <string>
-#include <fstream>
-
 
 
 bool is_ignored_directory(const std::string& folder_name) {
@@ -14,18 +11,8 @@ bool is_ignored_directory(const std::string& folder_name) {
            folder_name == "build";
 }
 
-const std::vector<std::string> supported_extensions = {
-    ".cpp", ".hpp", ".h", ".cc",
-    ".py", ".js", ".ts"
-};
 
-bool is_source_file(const std::string& extension) {
-    return std::find(
-        supported_extensions.begin(),
-        supported_extensions.end(),
-        extension
-    ) != supported_extensions.end();
-}
+
 
 ScanResult scan_directory(const std::string& target_path){
     namespace fs = std::filesystem;
@@ -51,8 +38,7 @@ ScanResult scan_directory(const std::string& target_path){
             }
             else if (entry.is_regular_file()) {
                 result.file_count++;
-                auto extension = entry.path().extension().string();
-                
+
                 SourceFile source_file;
                 source_file.path = entry.path().string();
                 source_file.line_count = 0;
@@ -63,18 +49,17 @@ ScanResult scan_directory(const std::string& target_path){
                         source_file.category == FileCategory::Test ||
                         source_file.category == FileCategory::Documentation) {
 
+                    source_file.line_count = count_lines(entry.path());
+                    result.total_lines += source_file.line_count;
 
-                    if (is_source_file(extension)) result.source_count++;
+                    if (source_file.category == FileCategory::Source || 
+                        source_file.category == FileCategory::Header || 
+                        source_file.category == FileCategory::Test)
+                         {
+                            result.source_count++;
+                        }
                     
                     
-                    std::ifstream file(entry.path());
-
-                    std::string line;
-
-                    while (std::getline(file, line)){
-                        result.total_lines++;
-                        source_file.line_count++;
-                    }
 
                 }
                 result.source_files.push_back(source_file);
