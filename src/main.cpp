@@ -3,10 +3,14 @@
 #include "scanner/scanner.hpp"
 #include "models/scan_result.hpp"
 #include <iostream>
-#include <iostream>
 
-int main(){
-    ScanResult result = scan_directory("C:/Users/Admin/Documents/Space-sim_C++");    
+int main(int argc, char* argv[]){
+    if (argc < 2){
+        std::cout << "Error: Please provide a directory path\n";
+
+        return 1;
+    }
+    ScanResult result = scan_directory(argv[1]);    
 
     if (!result.valid_path){
         std::cout << "Invalid directory path \n";
