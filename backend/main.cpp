@@ -4,6 +4,7 @@
 #include "models/scan_result.hpp"
 #include "../external/json.hpp"
 #include <iostream>
+#include "json_builder/json_builder.hpp"
 
 using json = nlohmann::json;
 
@@ -29,7 +30,7 @@ std::string category_to_string(FileCategory category){
 
         case FileCategory::Asset:
         return "Asset";
-        
+
         case FileCategory::Unknown:
         return "Unknown";
 
@@ -39,14 +40,14 @@ std::string category_to_string(FileCategory category){
 
 int main(int argc, char* argv[]){
     if (argc < 2){
-        std::cout << "Error: Please provide a directory path\n";
+        std::cerr << "Error: Please provide a directory path\n";
 
         return 1;
     }
     ScanResult result = scan_directory(argv[1]);    
 
     if (!result.valid_path){
-        std::cout << "Invalid directory path \n";
+        std::cerr << "Invalid directory path \n";
         return 1;
     }
 
