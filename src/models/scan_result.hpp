@@ -8,6 +8,8 @@ enum class FileCategory{
     Test,
     Configuration,
     Documentation,
+    Binary,
+    Asset,
     Unknown
 };
 struct SourceFile {

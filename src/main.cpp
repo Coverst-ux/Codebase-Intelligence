@@ -24,6 +24,12 @@ std::string category_to_string(FileCategory category){
         case FileCategory::Configuration:
         return "Configuration";
 
+        case FileCategory::Binary:
+        return "Binary";
+
+        case FileCategory::Asset:
+        return "Asset";
+        
         case FileCategory::Unknown:
         return "Unknown";
 

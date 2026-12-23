@@ -28,12 +28,14 @@ ScanResult scan_directory(const std::string& target_path){
         for (; it != end; ++it) {
             const auto& entry = *it;
             if (entry.is_directory()){
-                result.directory_count++;
-
                 auto folder_name = entry.path().filename().string();
 
                 if (is_ignored_directory(folder_name)){
                     it.disable_recursion_pending();
+                }
+
+                else{
+                    result.directory_count++;
                 }
             }
             else if (entry.is_regular_file()) {
