@@ -12,9 +12,8 @@
         "${workspaceFolder}\\backend\\main.cpp",
         "${workspaceFolder}\\backend\\scanner\\scanner.cpp",
         "${workspaceFolder}\\backend\\analysis\\file_analysis.cpp",
-        // backend\\main.cpp
-        // backend\\scanner\\scanner.cpp
-        // backend\\analysis\\ile_analysis.cpp
+        "${workspaceFolder}\\backend\\json_builder\\json_builder.cpp",
+
         "-o",
         "${fileDirname}\\${fileBasenameNoExtension}.exe",
         "-Wall",
