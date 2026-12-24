@@ -15,7 +15,7 @@
         "${workspaceFolder}\\backend\\json_builder\\json_builder.cpp",
 
         "-o",
-        "${fileDirname}\\${fileBasenameNoExtension}.exe",
+        "${workspaceFolder}\\backend\\main.exe",
         "-Wall",
         "-Wextra"
       ],
