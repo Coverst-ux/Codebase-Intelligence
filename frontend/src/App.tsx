@@ -1,5 +1,7 @@
 import { useRef, useState } from "react";
 import type { ChangeEvent } from "react";
+import { open } from "@tauri-apps/plugin-dialog";
+import { invoke, isTauri } from "@tauri-apps/api/core";
 import Structure from "./components/Structure";
 import "./App.css";
 
@@ -12,13 +14,24 @@ function App() {
 
   const [activePage, setActivePage] = useState("Overview");
 
-  function handleOpenRepository() {
-    const input = directoryInputRef.current;
+  async function handleOpenRepository() {
+    if (isTauri()) {
+      const selectedPath = await open({
+        directory: true,
+        multiple: false,
+        title: "Open Repository",
+      });
 
-    if (!input) return;
+      if (!selectedPath) return;
+      console.log(selectedPath);
+    } else {
+      const input = directoryInputRef.current;
 
-    input.setAttribute("webkitdirectory", "");
-    input.click();
+      if (!input) return;
+
+      input.setAttribute("webkitdirectory","");
+      input.click();
+    }
   }
 
   function handleRepositorySelection(event: ChangeEvent<HTMLInputElement>) {

@@ -16,7 +16,7 @@ fn scan_repository(path: String) -> Result <String, String>{
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-  tauri::Builder::default().invoke_handler(tauri::generate_handler![scan_repository])
+  tauri::Builder::default().plugin(tauri_plugin_dialog::init()).invoke_handler(tauri::generate_handler![scan_repository])
     .setup(|app| {
       if cfg!(debug_assertions) {
         app.handle().plugin(
