@@ -4,7 +4,7 @@ Have you ever looked at someone else's codebase or even your own and asked yours
 
 Codebase Intelligence is a desktop application (currently a website) that helps you understand unfamiliar and complex codebases by analyzing the structure of a repo.
 
-## [Demo Link](https://codebase-intelligence-x4wx.onrender.com/)
+## [Demo Link](https://codebase-intelligence-snowy.vercel.app/)
 
 ![Screenshot](image.png)
 
