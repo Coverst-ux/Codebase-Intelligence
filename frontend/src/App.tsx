@@ -1,14 +1,31 @@
 import { useRef, useState } from "react";
 import type { ChangeEvent } from "react";
 import { open } from "@tauri-apps/plugin-dialog";
-import { isTauri } from "@tauri-apps/api/core";
+import { invoke, isTauri } from "@tauri-apps/api/core";
 import Structure from "./components/Structure";
 import "./App.css";
+
+type ScannedFile = {
+  category: string;
+  line_count: number;
+  path: string;
+};
+
+type ScanResult = {
+  directory_count: number;
+  file_count: number;
+  source_count: number;
+  source_files: ScannedFile[];
+  total_lines: number;
+  valid_path: boolean;
+};
 
 function App() {
   const ignoredDirectories = [".git", "node_modules", "build"];
 
+  const [repositoryName, setRepositoryName] = useState<string | null>(null);
   const [repository, setRepository] = useState<FileList | null>(null);
+  const [scanResult, setScanResult] = useState<ScanResult | null>(null);
 
   const directoryInputRef = useRef<HTMLInputElement>(null);
 
@@ -23,13 +40,37 @@ function App() {
       });
 
       if (!selectedPath) return;
-      console.log(selectedPath);
+
+      const folderPath = Array.isArray(selectedPath)
+        ? selectedPath[0]
+        : selectedPath;
+
+      if (!folderPath) return;
+
+      const folderName = folderPath.split(/[\\/]/).pop() ?? "Repository";
+      setRepositoryName(folderName);
+
+      try {
+        const result = await invoke<string>("scan_repository", {
+          path: folderPath,
+        });
+        setScanResult(JSON.parse(result));
+        console.log("Raw scanner result:", result);
+        console.log("Parsed scanner result:", JSON.parse(result));
+
+        const parsedResult: ScanResult = JSON.parse(result);
+
+        console.log("Parsed results", parsedResult);
+        setScanResult(parsedResult);
+      } catch (error) {
+        console.error("Repository scanning failed:", error);
+      }
     } else {
       const input = directoryInputRef.current;
 
       if (!input) return;
 
-      input.setAttribute("webkitdirectory","");
+      input.setAttribute("webkitdirectory", "");
       input.click();
     }
   }
@@ -38,12 +79,10 @@ function App() {
     const files = event.currentTarget.files;
 
     if (!files || files.length === 0) return;
+    setRepositoryName(files[0].webkitRelativePath.split("/")[0]);
 
     setRepository(files);
   }
-  const repositoryName = repository
-    ? repository[0].webkitRelativePath.split("/")[0]
-    : null;
 
   const filteredFiles = repository
     ? Array.from(repository).filter((file) => {
@@ -74,6 +113,24 @@ function App() {
         )
     : {};
 
+  const desktopFileExtensions = new Set(
+    scanResult?.source_files
+      .map((file) => file.path.split(".").pop()?.toLowerCase())
+      .filter(Boolean),
+  );
+
+  const categoryCounts =
+    scanResult?.source_files.reduce(
+      (counts, file) => {
+        counts[file.category] = (counts[file.category] ?? 0) + 1;
+        return counts;
+      },
+      {} as Record<string, number>,
+    ) ?? {};
+
+  console.log("Category counts:", categoryCounts);
+  console.log("Desktop scanResult", scanResult);
+  console.log("Is Tauri", isTauri());
   return (
     <div className="app">
       <aside className="sidebar">
@@ -126,6 +183,7 @@ function App() {
       </aside>
 
       <main className="main-content">
+        {scanResult && <p>Scanner connected successfully.</p>}
         <input
           ref={directoryInputRef}
           type="file"
@@ -152,14 +210,27 @@ function App() {
               <h2>{repositoryName ?? "No repository open"}</h2>
 
               <p>
-                {repository
-                  ? `${repository.length} files selected.`
-                  : "Choose a local repository to start analyzing."}
+                {scanResult
+                  ? `${scanResult.file_count} files selected.`
+                  : repository
+                    ? `${repository.length} files selected`
+                    : "Choose a local repository to start analyzing."}
               </p>
+
+              {scanResult && (
+                <>
+                  <p>{scanResult.directory_count} directories</p>
+                  <p>{scanResult.source_count} source files</p>
+                  <p>{scanResult.total_lines} lines of code</p>
+                </>
+              )}
+
               <p>
                 {repository
-                  ? `${Object.keys(fileExtensions).length} different file types.`
-                  : ""}
+                  ? `${desktopFileExtensions.size} different file types`
+                  : repository
+                    ? `${Object.keys(fileExtensions).length} different file types.`
+                    : ""}
               </p>
 
               <button
@@ -170,20 +241,30 @@ function App() {
               </button>
             </section>
             <section className="file-types-section">
-              <h2>File types</h2>
+              <h2>{scanResult ? "File Categories" : "File Types"}</h2>
 
-              <div className="extension-list">
-                {Object.entries(fileExtensions)
-                  .sort((a, b) => b[1] - a[1])
-                  .map(([extension, count]) => (
-                    <div className="extension-item" key={extension}>
-                      <span>.{extension}</span>
-                      <span>
-                        {count} {count === 1 ? "file" : "files"}
-                      </span>
+              {scanResult ? (
+                <div className="category-list">
+                  {Object.entries(categoryCounts).map(([category, count]) => (
+                    <div className="category-badge" key={category}>
+                      <span className="category-name">{category}</span>
+                      <span className="category-count">{count}</span>
                     </div>
                   ))}
-              </div>
+                </div>
+              ) : (
+                <div className="extension-list">
+                  {Object.entries(fileExtensions)
+                    .sort((a, b) => b[1] - a[1])
+                    .map(([extension, count]) => (
+                      <div className="extension-item" key={extension}>
+                        <span>.{extension}</span>
+                        <span>{count}</span>
+                      </div>
+                    ))}
+                </div>
+              )}
+              
             </section>
             <section className="exploration-section">
               <h2>Explore</h2>
