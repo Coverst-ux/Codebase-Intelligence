@@ -2,6 +2,12 @@ import { useState } from "react";
 import { Folder, FolderOpen, File as FileIcon } from "lucide-react";
 interface StructureProps {
   files: File[];
+  scannedFiles?: {
+    category: string;
+    line_count: number;
+    path: string;
+  }[];
+  repositoryPath?: string | null;
 }
 
 interface TreeNode {
@@ -42,12 +48,28 @@ function TreeItem({ node }: { node: TreeNode }) {
   );
 }
 
-
-function Structure({ files }: StructureProps) {
+function Structure({ files, scannedFiles, repositoryPath }: StructureProps) {
   const tree: TreeNode[] = [];
-  files.forEach((File) => {
-    const pathParts = File.webkitRelativePath.split("/").slice(1);
+  const paths = scannedFiles
+    ? scannedFiles.map((file) => {
+        const normalizedPath = file.path.replace(/\\/g, "/");
+        const normalizedRoot = repositoryPath
+          ?.replace(/\\/g, "/")
+          .replace(/\/+$/, "");
 
+        return normalizedRoot &&
+          normalizedPath
+            .toLowerCase()
+            .startsWith(`${normalizedRoot.toLowerCase()}/`)
+          ? normalizedPath.slice(normalizedRoot.length + 1)
+          : normalizedPath;
+      })
+    : files.map((file) =>
+        file.webkitRelativePath.split("/").slice(1).join("/"),
+      );
+
+  paths.forEach((path) => {
+    const pathParts = path.split("/").filter(Boolean);
     let currentLevel = tree;
 
     pathParts.forEach((part, index) => {
@@ -61,11 +83,14 @@ function Structure({ files }: StructureProps) {
           type: isFile ? "file" : "folder",
           children: [],
         };
+
         currentLevel.push(existingNode);
       }
+
       currentLevel = existingNode.children;
     });
   });
+
   return (
     <div className="page-content">
       <section className="project-overview">
@@ -74,7 +99,7 @@ function Structure({ files }: StructureProps) {
         <p className="project-description">
           Explore your repository's files and directories.
         </p>
-        <p className="project-description">{files.length} files found</p>
+        <p className="project-description">{ scannedFiles?.length ?? files.length} files found</p>
 
         <h2>Files</h2>
         <div>

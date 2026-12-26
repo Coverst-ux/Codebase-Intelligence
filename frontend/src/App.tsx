@@ -26,10 +26,12 @@ function App() {
   const [repositoryName, setRepositoryName] = useState<string | null>(null);
   const [repository, setRepository] = useState<FileList | null>(null);
   const [scanResult, setScanResult] = useState<ScanResult | null>(null);
+  const [repositoryPath, setRepositoryPath] = useState<string | null>(null);
 
   const directoryInputRef = useRef<HTMLInputElement>(null);
 
   const [activePage, setActivePage] = useState("Overview");
+
 
   async function handleOpenRepository() {
     if (isTauri()) {
@@ -46,6 +48,7 @@ function App() {
         : selectedPath;
 
       if (!folderPath) return;
+      setRepositoryPath(folderPath);
 
       const folderName = folderPath.split(/[\\/]/).pop() ?? "Repository";
       setRepositoryName(folderName);
@@ -183,7 +186,6 @@ function App() {
       </aside>
 
       <main className="main-content">
-        {scanResult && <p>Scanner connected successfully.</p>}
         <input
           ref={directoryInputRef}
           type="file"
@@ -308,7 +310,7 @@ function App() {
             </section>
           </div>
         ) : activePage === "Structure" ? (
-          <Structure files={filteredFiles} />
+          <Structure files={filteredFiles} scannedFiles={scanResult?.source_files} repositoryPath={repositoryPath}/>
         ) : null}
       </main>
     </div>
