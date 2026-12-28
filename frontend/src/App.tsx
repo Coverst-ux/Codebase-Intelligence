@@ -193,9 +193,6 @@ function App() {
       {} as Record<string, number>,
     ) ?? {};
 
-  console.log("Category counts:", categoryCounts);
-  console.log("Desktop scanResult", scanResult);
-  console.log("Is Tauri", isTauri());
   return (
     <div className="app">
       <aside className="sidebar">
@@ -273,29 +270,51 @@ function App() {
             <section className="repository-section">
               <h2>{repositoryName ?? "No repository open"}</h2>
 
-              <p>
-                {scanResult
-                  ? `${scanResult.file_count} files selected.`
-                  : repository
-                    ? `${repository.length} files selected`
-                    : "Choose a local repository to start analyzing."}
-              </p>
+              {scanResult || repository ? (
+                <div className="overview-stats">
+                  <div className="stat-card">
+                    <span className="stat-value">
+                      {scanResult ? scanResult.file_count : filteredFiles.length}
+                    </span>
+                    <span className="stat-label">Files</span>
+                  </div>
 
-              {scanResult && (
-                <>
-                  <p>{scanResult.directory_count} directories</p>
-                  <p>{scanResult.source_count} source files</p>
-                  <p>{scanResult.total_lines} lines of code</p>
-                </>
+                  {scanResult && (
+                    <>
+                      <div className="stat-card">
+                        <span className="stat-value">
+                          {scanResult.directory_count}
+                        </span>
+                        <span className="stat-label">Directories</span>
+                      </div>
+
+                      <div className="stat-card">
+                        <span className="stat-value">
+                          {scanResult.source_count}
+                        </span>
+                        <span className="stat-label">Source Files</span>
+                      </div>
+                    </>
+                  )}
+
+                  <div className="stat-card">
+                    <span className="stat-value">
+                      {scanResult
+                        ? desktopFileExtensions.size
+                        : Object.keys(fileExtensions).length}
+                    </span>
+                    <span className="stat-label">File Types</span>
+                  </div>
+                </div>
+              ) : (
+                <p>Choose a local repository to start analyzing.</p>
               )}
 
-              <p>
-                {scanResult
-                  ? `${desktopFileExtensions.size} different file types`
-                  : repository
-                    ? `${Object.keys(fileExtensions).length} different file types`
-                    : ""}
-              </p>
+              {scanResult && (
+                <p className="total-lines">
+                  {scanResult.total_lines.toLocaleString()} lines of code
+                </p>
+              )}
 
               <button
                 className="open-repository-button"

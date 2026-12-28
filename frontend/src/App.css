@@ -505,3 +505,37 @@ button:disabled {
   color: var(--text-muted);
   margin: 0 6px;
 }
+
+.overview-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 12px;
+}
+
+.stat-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px;
+  background: var(--background-surface);
+  border: 1px solid var(--border-primary);
+  border-radius: 8px;
+}
+
+.stat-value {
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.stat-label {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.total-lines {
+  color: var(--text-secondary);
+  font-size: 13px;
+  padding-top: 4px;
+  padding-left: 6px;
+}
