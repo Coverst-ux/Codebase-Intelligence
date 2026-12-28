@@ -397,7 +397,6 @@ button:disabled {
   border: 1px solid var(--border-primary);
   border-radius: 8px;
   padding: 12px 16px;
-
 }
 
 .extension-item span:first-child {
@@ -464,4 +463,45 @@ button:disabled {
   margin-left: 16px;
   padding-left: 12px;
   border-left: 1px solid var(--border-primary);
+}
+
+.category-arrow {
+  width: 8px;
+  height: 8px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+  transition: transform 0.2s ease;
+  margin-left: auto;
+  margin-bottom: 4px;
+}
+
+.category-arrow.expanded {
+  transform: rotate(225deg);
+  margin-bottom: -4px;
+}
+
+.category-files {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 12px;
+}
+
+.category-file {
+  border: 1px solid var(--border-primary);
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.category-container {
+  display: flex;
+  flex-direction: column;
+}
+
+.category-separator {
+  color: var(--text-muted);
+  margin: 0 6px;
 }

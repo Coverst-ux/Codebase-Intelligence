@@ -20,6 +20,60 @@ type ScanResult = {
   valid_path: boolean;
 };
 
+function classifyFile(file: File): string {
+  const filename = file.name
+    .substring(0, file.name.lastIndexOf("."))
+    .toLowerCase();
+
+  const extension = file.name.includes(".")
+    ? `.${file.name.split(".").pop()?.toLowerCase()}`
+    : "";
+
+  const pathParts = file.webkitRelativePath
+    .split("/")
+    .map((part) => part.toLowerCase());
+
+  const sourceExtension = [".cpp", ".cc", ".py", ".js", ".ts", ".html", ".css"];
+  const headerExtension = [".hpp", ".h"];
+  const configExtension = [".json", ".yaml", ".yml", ".toml"];
+  const docExtension = [".md", ".txt"];
+  const binaryExtension = [".exe", ".dll", ".pyd", ".so"];
+  const assetExtension = [".png", ".jpg", ".jpeg", ".svg", ".mp4", ".wav"];
+
+  let category = "Unknown";
+  let isCodeFile = false;
+
+  if (file.name.toLowerCase() === ".gitignore" || filename === "cmakelists") {
+    category = "Configuration";
+  } else if (sourceExtension.includes(extension)) {
+    category = "Source";
+    isCodeFile = true;
+  } else if (headerExtension.includes(extension)) {
+    category = "Header";
+    isCodeFile = true;
+  } else if (configExtension.includes(extension)) {
+    category = "Configuration";
+  } else if (docExtension.includes(extension)) {
+    category = "Documentation";
+  } else if (binaryExtension.includes(extension)) {
+    category = "Binary";
+  } else if (assetExtension.includes(extension)) {
+    category = "Asset";
+  }
+
+  if (isCodeFile) {
+    if (
+      filename === "test" ||
+      filename.startsWith("test_") ||
+      filename.endsWith("_test") ||
+      pathParts.some((part) => part === "test" || part === "tests")
+    ) {
+      category = "Test";
+    }
+  }
+  return category;
+}
+
 function App() {
   const ignoredDirectories = [".git", "node_modules", "build"];
 
@@ -32,6 +86,7 @@ function App() {
 
   const [activePage, setActivePage] = useState("Overview");
 
+  const [expandedCategory, setExpandedCategory] = useState<string | null>(null);
 
   async function handleOpenRepository() {
     if (isTauri()) {
@@ -122,8 +177,15 @@ function App() {
       .filter(Boolean),
   );
 
+  const categorizedFiles = scanResult
+    ? scanResult.source_files
+    : filteredFiles.map((file) => ({
+        category: classifyFile(file),
+        path: file.webkitRelativePath,
+      }));
+
   const categoryCounts =
-    scanResult?.source_files.reduce(
+    categorizedFiles.reduce(
       (counts, file) => {
         counts[file.category] = (counts[file.category] ?? 0) + 1;
         return counts;
@@ -228,10 +290,10 @@ function App() {
               )}
 
               <p>
-                {repository
+                {scanResult
                   ? `${desktopFileExtensions.size} different file types`
                   : repository
-                    ? `${Object.keys(fileExtensions).length} different file types.`
+                    ? `${Object.keys(fileExtensions).length} different file types`
                     : ""}
               </p>
 
@@ -243,30 +305,48 @@ function App() {
               </button>
             </section>
             <section className="file-types-section">
-              <h2>{scanResult ? "File Categories" : "File Types"}</h2>
+              <h2>File Categories</h2>
 
-              {scanResult ? (
-                <div className="category-list">
-                  {Object.entries(categoryCounts).map(([category, count]) => (
-                    <div className="category-badge" key={category}>
+              <div className="category-list">
+                {Object.entries(categoryCounts).map(([category, count]) => (
+                  <div className="category-container" key={category}>
+                    <div
+                      className="category-badge"
+                      onClick={() =>
+                        setExpandedCategory(
+                          expandedCategory === category ? null : category,
+                        )
+                      }
+                    >
                       <span className="category-name">{category}</span>
+                      <span className="category-separator">|</span>
                       <span className="category-count">{count}</span>
+                      <span
+                        className={`category-arrow ${
+                          expandedCategory === category ? "expanded" : ""
+                        }`}
+                      />{" "}
                     </div>
-                  ))}
-                </div>
-              ) : (
-                <div className="extension-list">
-                  {Object.entries(fileExtensions)
-                    .sort((a, b) => b[1] - a[1])
-                    .map(([extension, count]) => (
-                      <div className="extension-item" key={extension}>
-                        <span>.{extension}</span>
-                        <span>{count}</span>
+
+                    {expandedCategory === category && (
+                      <div className="category-files">
+                        {categorizedFiles
+                          .filter((file) => file.category === category)
+                          .map((file, index) => (
+                            <div
+                              className="category-file"
+                              key={`${file.path}-${index}`}
+                            >
+                              {file.path
+                                .replace(repositoryPath ?? "", "")
+                                .replace(/^[\\/]+/, "")}
+                            </div>
+                          ))}
                       </div>
-                    ))}
-                </div>
-              )}
-              
+                    )}
+                  </div>
+                ))}
+              </div>
             </section>
             <section className="exploration-section">
               <h2>Explore</h2>
@@ -310,7 +390,11 @@ function App() {
             </section>
           </div>
         ) : activePage === "Structure" ? (
-          <Structure files={filteredFiles} scannedFiles={scanResult?.source_files} repositoryPath={repositoryPath}/>
+          <Structure
+            files={filteredFiles}
+            scannedFiles={scanResult?.source_files}
+            repositoryPath={repositoryPath}
+          />
         ) : null}
       </main>
     </div>
