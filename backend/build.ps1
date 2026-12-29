@@ -4,7 +4,8 @@ $sourceFiles = @(
     (Join-Path $PSScriptRoot "main.cpp"),
     (Join-Path $PSScriptRoot "scanner/scanner.cpp"),
     (Join-Path $PSScriptRoot "analysis/file_analysis.cpp"),
-    (Join-Path $PSScriptRoot "json_builder/json_builder.cpp")
+    (Join-Path $PSScriptRoot "json_builder/json_builder.cpp"),
+    {Join-Path $PSScriptRoot "analysis/dependency_analysis.cpp"}
 )
 
 & "C:\msys64\ucrt64\bin\g++.exe" `

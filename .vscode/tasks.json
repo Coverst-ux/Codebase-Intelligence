@@ -13,6 +13,7 @@
         "${workspaceFolder}\\backend\\scanner\\scanner.cpp",
         "${workspaceFolder}\\backend\\analysis\\file_analysis.cpp",
         "${workspaceFolder}\\backend\\json_builder\\json_builder.cpp",
+        "${workspaceFolder}\\backend\\analysis\\dependency_analysis.cpp",
 
         "-o",
         "${workspaceFolder}\\backend\\main.exe",

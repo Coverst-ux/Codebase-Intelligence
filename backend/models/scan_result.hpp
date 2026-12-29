@@ -18,6 +18,11 @@ struct SourceFile {
     FileCategory category = FileCategory::Unknown;
 };
 
+
+struct Dependency {
+    std::string source;
+    std::string target;
+};
 struct ScanResult {
     int file_count;
     int directory_count;
@@ -25,6 +30,7 @@ struct ScanResult {
     int total_lines;
     bool valid_path;
     std::vector<SourceFile> source_files;
+    std::vector<Dependency> dependencies;
 };
 
 ScanResult scan_directory(const std::string& target);

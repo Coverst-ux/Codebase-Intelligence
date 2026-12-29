@@ -42,15 +42,25 @@ json build_json(const ScanResult& result){
             files.push_back(file_json);
         }
 
+    json dependency_list = json::array();
+
+    for (const auto& dependency : result.dependencies){
+        dependency_list.push_back({
+            {"source", dependency.source},
+            {"target", dependency.target}
+        });
+    }
+
     json output = {
     {"file_count", result.file_count},
     {"directory_count", result.directory_count},
     {"source_count", result.source_count},
     {"total_lines", result.total_lines},
-    {"valid_path", result.valid_path}
+    {"valid_path", result.valid_path},
     };
 
     output["source_files"] = files;
+    output["dependencies"] = dependency_list;
 
     return output;
 }

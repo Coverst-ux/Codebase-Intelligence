@@ -1,5 +1,6 @@
 #include "scanner.hpp"
 #include "../analysis/file_analysis.hpp"
+#include "../analysis/dependency_analysis.hpp"
 #include <vector>
 #include <filesystem>
 #include <string>
@@ -17,7 +18,7 @@ bool is_ignored_directory(const std::string& folder_name) {
 ScanResult scan_directory(const std::string& target_path){
     namespace fs = std::filesystem;
     fs::path target = target_path;
-    ScanResult result = { 0, 0, 0, 0, false, {} };
+    ScanResult result = { 0, 0, 0, 0, false, {}, {} };
 
     if (fs::exists(target) && fs::is_directory(target)){
         result.valid_path = true;
@@ -77,6 +78,6 @@ ScanResult scan_directory(const std::string& target_path){
     }
     else{
     }
-
+    result.dependencies = analyze_dependencies(target_path, result.source_files);
 return result;
 }
