@@ -11,6 +11,11 @@ type ScannedFile = {
   path: string;
 };
 
+type Dependency = {
+  source: string;
+  target: string;
+};
+
 type ScanResult = {
   directory_count: number;
   file_count: number;
@@ -18,6 +23,7 @@ type ScanResult = {
   source_files: ScannedFile[];
   total_lines: number;
   valid_path: boolean;
+  dependencies: Dependency[];
 };
 
 function classifyFile(file: File): string {
@@ -74,6 +80,75 @@ function classifyFile(file: File): string {
   return category;
 }
 
+function normalizePath(path: string): string {
+  const parts: string[] = [];
+
+  for (const part of path.split("/")) {
+    if (part === "..") {
+      parts.pop();
+    } else if (part !== "." && part !== "") {
+      parts.push(part);
+    }
+  }
+
+  return parts.join("/");
+}
+
+async function analyzeBrowserDependencies(
+  files: File[],
+): Promise<Dependency[]> {
+  const dependencies: Dependency[] = [];
+
+  const codeFiles = files.filter((file) =>
+    [".cpp", ".cc", ".h", ".hpp"].some((ext) =>
+      file.name.toLowerCase().endsWith(ext),
+    ),
+  );
+
+  const filePaths = new Set(
+    files.map((file) => file.webkitRelativePath.replace(/\\/g, "/")),
+  );
+
+  for (const file of codeFiles) {
+    const content = await file.text();
+
+    const lines = content.split("\n");
+
+    for (const line of lines) {
+      const match = line.match(/#include\s*["<]([^">]+)[">]/);
+
+      if (!match) continue;
+
+      const includedFile = match[1].replace(/\\/g, "/");
+      const currentPath = file.webkitRelativePath.replace(/\\/g, "/");
+      const currentDirectory = currentPath.substring(
+        0,
+        currentPath.lastIndexOf("/"),
+      );
+
+      const relativePath = normalizePath(`${currentDirectory}/${includedFile}`);
+
+      const rootPath = normalizePath(
+        `${currentPath.split("/")[0]}/${includedFile}`,
+      );
+
+      const resolvedPath = filePaths.has(relativePath)
+        ? relativePath
+        : filePaths.has(rootPath)
+          ? rootPath
+          : null;
+
+      if (resolvedPath) {
+        dependencies.push({
+          source: currentPath,
+          target: resolvedPath,
+        });
+      }
+    }
+  }
+  return dependencies;
+}
+
 function App() {
   const ignoredDirectories = [".git", "node_modules", "build"];
 
@@ -87,6 +162,18 @@ function App() {
   const [activePage, setActivePage] = useState("Overview");
 
   const [expandedCategory, setExpandedCategory] = useState<string | null>(null);
+
+  const dependencyGroups = (scanResult?.dependencies ?? []).reduce(
+    (groups, dependency) => {
+      if (!groups[dependency.source]) {
+        groups[dependency.source] = [];
+      }
+
+      groups[dependency.source].push(dependency.target);
+      return groups;
+    },
+    {} as Record<string, string[]>,
+  );
 
   async function handleOpenRepository() {
     if (isTauri()) {
@@ -117,6 +204,8 @@ function App() {
         console.log("Parsed scanner result:", JSON.parse(result));
 
         const parsedResult: ScanResult = JSON.parse(result);
+        console.log("Dependencies:", parsedResult.dependencies);
+        console.log("Dependency count:", parsedResult.dependencies?.length);
 
         console.log("Parsed results", parsedResult);
         setScanResult(parsedResult);
@@ -133,13 +222,87 @@ function App() {
     }
   }
 
-  function handleRepositorySelection(event: ChangeEvent<HTMLInputElement>) {
+  async function handleRepositorySelection(
+    event: ChangeEvent<HTMLInputElement>,
+  ) {
     const files = event.currentTarget.files;
 
     if (!files || files.length === 0) return;
-    setRepositoryName(files[0].webkitRelativePath.split("/")[0]);
 
+    setRepositoryName(files[0].webkitRelativePath.split("/")[0]);
     setRepository(files);
+
+    const validFiles = Array.from(files).filter((file) => {
+      const parts = file.webkitRelativePath.split("/");
+      return !parts.some((part) => ignoredDirectories.includes(part));
+    });
+
+    console.log(
+      "Bindings files:",
+      validFiles
+        .filter((file) => file.webkitRelativePath.includes("bindings"))
+        .map((file) => file.webkitRelativePath),
+    );
+
+    const dependencies = await analyzeBrowserDependencies(validFiles);
+
+    const scannedFiles = await Promise.all(
+      validFiles.map(async (file) => {
+        const category = classifyFile(file);
+        const isCodeFile = [
+          "Source",
+          "Header",
+          "Test",
+          "Documentation",
+        ].includes(category);
+
+        let lineCount = 0;
+
+        if (isCodeFile) {
+          const content = await file.text();
+          const lines = content.split(/\r\n|\r|\n/);
+
+          if (content.endsWith("\n") || content.endsWith("\r")) {
+            lines.pop();
+          }
+
+          lineCount = lines.length;
+        }
+
+        return {
+          category,
+          line_count: lineCount,
+          path: file.webkitRelativePath,
+        };
+      }),
+    );
+    console.table(
+      scannedFiles
+        .filter((file) => file.line_count > 0)
+        .map((file) => ({
+          file: file.path,
+          lines: file.line_count,
+        })),
+    );
+    const totalLines = scannedFiles.reduce(
+      (total, file) => total + file.line_count,
+      0,
+    );
+    console.log("Browser dependencies:", dependencies);
+
+    setScanResult({
+      file_count: validFiles.length,
+      directory_count: 0,
+      source_count: validFiles.filter((file) =>
+        [".cpp", ".cc", ".py", ".js", ".ts"].some((ext) =>
+          file.name.toLowerCase().endsWith(ext),
+        ),
+      ).length,
+      source_files: scannedFiles,
+      total_lines: totalLines,
+      valid_path: true,
+      dependencies,
+    });
   }
 
   const filteredFiles = repository
@@ -229,7 +392,13 @@ function App() {
             Structure
           </button>
 
-          <button className="nav-item"> Dependencies </button>
+          <button
+            className={`nav-item ${activePage === "Dependencies" ? "active" : ""}`}
+            onClick={() => setActivePage("Dependencies")}
+          >
+            {" "}
+            Dependencies{" "}
+          </button>
           <button className="nav-item"> Insights </button>
         </nav>
 
@@ -253,7 +422,7 @@ function App() {
           onChange={handleRepositorySelection}
         />
         <header className="page-header">
-          <p>Overview</p>
+          <p>{activePage}</p>
         </header>
         {activePage === "Overview" ? (
           <div className="page-content">
@@ -274,7 +443,9 @@ function App() {
                 <div className="overview-stats">
                   <div className="stat-card">
                     <span className="stat-value">
-                      {scanResult ? scanResult.file_count : filteredFiles.length}
+                      {scanResult
+                        ? scanResult.file_count
+                        : filteredFiles.length}
                     </span>
                     <span className="stat-label">Files</span>
                   </div>
@@ -414,6 +585,105 @@ function App() {
             scannedFiles={scanResult?.source_files}
             repositoryPath={repositoryPath}
           />
+        ) : activePage === "Dependencies" ? (
+          <div className="page-content">
+            <section className="project-overview">
+              <p className="eyebrow">CODEBASE ANALYSIS</p>
+              <h1>Dependencies</h1>
+              <p className="project-description">
+                {" "}
+                Explore how files in your repository depend on each other.
+              </p>
+            </section>
+
+            <section className="dependency-section">
+              <div className="dependency-header">
+                <div>
+                  <p className="eyebrow">ANALYSIS</p>
+                  <h2>Dependency Overview</h2>
+                </div>
+
+                <div className="dependency-total">
+                  <span>{scanResult?.dependencies.length ?? 0}</span>
+                  <span>Dependencies</span>
+                </div>
+              </div>
+
+              {scanResult ? (
+                <div className="dependency-list">
+                  {Object.entries(dependencyGroups).length > 0 ? (
+                    Object.entries(dependencyGroups).map(
+                      ([source, targets]) => {
+                        const sourceParts = source.split("/");
+                        const sourceName = sourceParts.pop();
+
+                        return (
+                          <div className="dependency-group" key={source}>
+                            <div className="dependency-group-header">
+                              <span className="dependency-file-icon">S</span>
+
+                              <div className="dependency-file-info">
+                                <span className="dependency-file-name">
+                                  {sourceName}
+                                </span>
+                                <span className="dependency-file-path">
+                                  {sourceParts.join("/")}
+                                </span>
+                              </div>
+
+                              <span className="dependency-group-count">
+                                {targets.length}{" "}
+                                {targets.length === 1
+                                  ? "dependency"
+                                  : "dependencies"}
+                              </span>
+                            </div>
+
+                            <div className="dependency-targets">
+                              {targets.map((target, index) => {
+                                const targetParts = target.split("/");
+                                const targetName = targetParts.pop();
+
+                                return (
+                                  <div
+                                    className="dependency-target"
+                                    key={`${target}-${index}`}
+                                  >
+                                    <span className="dependency-connector">
+                                      ↳
+                                    </span>
+
+                                    <span className="dependency-arrow">→</span>
+
+                                    <div className="dependency-file-info">
+                                      <span className="dependency-file-name">
+                                        {targetName}
+                                      </span>
+                                      <span className="dependency-file-path">
+                                        {targetParts.join("/")}
+                                      </span>
+                                    </div>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        );
+                      },
+                    )
+                  ) : (
+                    <p className="dependency-empty">
+                      No dependencies detected.
+                    </p>
+                  )}
+                </div>
+              ) : (
+                <p className="dependency-empty">
+                  Open a repository to view its dependencies.
+                </p>
+              )}
+            </section>
+          </div>
         ) : null}
       </main>
     </div>

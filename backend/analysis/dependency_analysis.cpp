@@ -2,6 +2,7 @@
 #include <filesystem>
 #include <fstream>
 #include <string>
+#include <algorithm>
 
 std::vector<Dependency> analyze_dependencies(const std::string& root, const std::vector<SourceFile>& files){
 
