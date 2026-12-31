@@ -57,12 +57,19 @@ function Structure({ files, scannedFiles, repositoryPath }: StructureProps) {
           ?.replace(/\\/g, "/")
           .replace(/\/+$/, "");
 
-        return normalizedRoot &&
+        if (
+          normalizedRoot &&
           normalizedPath
             .toLowerCase()
             .startsWith(`${normalizedRoot.toLowerCase()}/`)
-          ? normalizedPath.slice(normalizedRoot.length + 1)
-          : normalizedPath;
+        ) {
+          const repositoryName =
+            normalizedRoot.split("/").pop() ?? normalizedRoot;
+
+          return `${repositoryName}/${normalizedPath.slice(normalizedRoot.length + 1)}`;
+        }
+
+        return normalizedPath;
       })
     : files.map((file) =>
         file.webkitRelativePath.split("/").slice(1).join("/"),
@@ -99,7 +106,9 @@ function Structure({ files, scannedFiles, repositoryPath }: StructureProps) {
         <p className="project-description">
           Explore your repository's files and directories.
         </p>
-        <p className="project-description">{ scannedFiles?.length ?? files.length} files found</p>
+        <p className="project-description">
+          {scannedFiles?.length ?? files.length} files found
+        </p>
 
         <h2>Files</h2>
         <div>
