@@ -4,7 +4,7 @@
 #include <fstream>
 
 const std::vector<std::string> source_extensions = {
-    ".cpp", ".cc", ".py", ".js", ".ts", ".html", ".css"
+    ".cpp", ".cc", ".py", ".js", ".ts", ".html", ".css", ".tsx", ".jsx", ".rs"
 };
 
 const std::vector<std::string> header_extensions = {

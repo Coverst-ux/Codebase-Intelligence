@@ -39,7 +39,18 @@ function classifyFile(file: File): string {
     .split("/")
     .map((part) => part.toLowerCase());
 
-  const sourceExtension = [".cpp", ".cc", ".py", ".js", ".ts", ".html", ".css"];
+  const sourceExtension = [
+    ".cpp",
+    ".cc",
+    ".py",
+    ".js",
+    ".ts",
+    ".html",
+    ".css",
+    ".tsx",
+    ".jsx",
+    ".rs",
+  ];
   const headerExtension = [".hpp", ".h"];
   const configExtension = [".json", ".yaml", ".yml", ".toml"];
   const docExtension = [".md", ".txt"];
@@ -150,7 +161,13 @@ async function analyzeBrowserDependencies(
 }
 
 function App() {
-  const ignoredDirectories = [".git", "node_modules", "build"];
+  const ignoredDirectories = [
+    ".git",
+    "node_modules",
+    "build",
+    "dist",
+    "target",
+  ];
 
   const [repositoryName, setRepositoryName] = useState<string | null>(null);
   const [repository, setRepository] = useState<FileList | null>(null);
@@ -324,19 +341,16 @@ function App() {
 
       parts.pop();
 
-      for (let i = 1; i <= parts.length; i++){
-        directories.add(parts.slice(0,i).join("/"));
+      for (let i = 1; i <= parts.length; i++) {
+        directories.add(parts.slice(0, i).join("/"));
       }
-    })
+    });
 
     setScanResult({
       file_count: validFiles.length,
       directory_count: Math.max(0, directories.size - 1),
-      source_count: validFiles.filter((file) =>
-        [".cpp", ".cc", ".py", ".js", ".ts"].some((ext) =>
-          file.name.toLowerCase().endsWith(ext),
-        ),
-      ).length,
+      source_count: scannedFiles.filter((file) => file.category === "Source")
+        .length,
       source_files: scannedFiles,
       total_lines: totalLines,
       valid_path: true,

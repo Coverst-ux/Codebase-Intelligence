@@ -9,7 +9,9 @@
 bool is_ignored_directory(const std::string& folder_name) {
     return folder_name == ".git" ||
            folder_name == "node_modules" ||
-           folder_name == "build";
+           folder_name == "build" ||
+           folder_name == "dist" ||
+           folder_name == "target";
 }
 
 
