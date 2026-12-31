@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ChangeEvent } from "react";
 import { open } from "@tauri-apps/plugin-dialog";
 import { invoke, isTauri } from "@tauri-apps/api/core";
@@ -163,6 +163,34 @@ function App() {
 
   const [expandedCategory, setExpandedCategory] = useState<string | null>(null);
 
+  const [selectedDependencyFile, setSelectedDependencyFile] = useState<
+    string | null
+  >(null);
+
+  const inspectorRef = useRef<HTMLDivElement>(null);
+  const selectedFileDependencies = (scanResult?.dependencies ?? []).filter(
+    (dependency) =>
+      dependency.source === selectedDependencyFile ||
+      dependency.target === selectedDependencyFile,
+  );
+
+  const outgoingDependencies = selectedFileDependencies
+    .filter((dependency) => dependency.source === selectedDependencyFile)
+    .map((dependency) => dependency.target);
+
+  const incomingDependencies = selectedFileDependencies
+    .filter((dependency) => dependency.target === selectedDependencyFile)
+    .map((dependency) => dependency.source);
+
+  useEffect(() => {
+    if (selectedDependencyFile) {
+      inspectorRef.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    }
+  }, [selectedDependencyFile]);
+
   const dependencyGroups = (scanResult?.dependencies ?? []).reduce(
     (groups, dependency) => {
       if (!groups[dependency.source]) {
@@ -199,7 +227,6 @@ function App() {
         const result = await invoke<string>("scan_repository", {
           path: folderPath,
         });
-        setScanResult(JSON.parse(result));
         console.log("Raw scanner result:", result);
         console.log("Parsed scanner result:", JSON.parse(result));
 
@@ -290,9 +317,21 @@ function App() {
     );
     console.log("Browser dependencies:", dependencies);
 
+    const directories = new Set<string>();
+
+    validFiles.forEach((file) => {
+      const parts = file.webkitRelativePath.split("/");
+
+      parts.pop();
+
+      for (let i = 1; i <= parts.length; i++){
+        directories.add(parts.slice(0,i).join("/"));
+      }
+    })
+
     setScanResult({
       file_count: validFiles.length,
-      directory_count: 0,
+      directory_count: Math.max(0, directories.size - 1),
       source_count: validFiles.filter((file) =>
         [".cpp", ".cc", ".py", ".js", ".ts"].some((ext) =>
           file.name.toLowerCase().endsWith(ext),
@@ -619,17 +658,20 @@ function App() {
 
                         return (
                           <div className="dependency-group" key={source}>
-                            <div className="dependency-group-header">
+                            <button
+                              className="dependency-group-header"
+                              onClick={() => setSelectedDependencyFile(source)}
+                            >
                               <span className="dependency-file-icon">S</span>
 
-                              <div className="dependency-file-info">
+                              <span className="dependency-file-info">
                                 <span className="dependency-file-name">
                                   {sourceName}
                                 </span>
                                 <span className="dependency-file-path">
                                   {sourceParts.join("/")}
                                 </span>
-                              </div>
+                              </span>
 
                               <span className="dependency-group-count">
                                 {targets.length}{" "}
@@ -637,7 +679,7 @@ function App() {
                                   ? "dependency"
                                   : "dependencies"}
                               </span>
-                            </div>
+                            </button>
 
                             <div className="dependency-targets">
                               {targets.map((target, index) => {
@@ -645,9 +687,12 @@ function App() {
                                 const targetName = targetParts.pop();
 
                                 return (
-                                  <div
+                                  <button
                                     className="dependency-target"
                                     key={`${target}-${index}`}
+                                    onClick={() =>
+                                      setSelectedDependencyFile(target)
+                                    }
                                   >
                                     <span className="dependency-connector">
                                       ↳
@@ -663,7 +708,7 @@ function App() {
                                         {targetParts.join("/")}
                                       </span>
                                     </div>
-                                  </div>
+                                  </button>
                                 );
                               })}
                             </div>
@@ -681,6 +726,69 @@ function App() {
                 <p className="dependency-empty">
                   Open a repository to view its dependencies.
                 </p>
+              )}
+
+              {selectedDependencyFile && (
+                <div className="dependency-inspector" ref={inspectorRef}>
+                  <div className="dependency-inspector-header">
+                    <div>
+                      <p className="eyebrow">FILE INSPECTOR</p>
+                      <h3>{selectedDependencyFile.split("/").pop()}</h3>
+                      <p> {selectedDependencyFile} </p>
+                    </div>
+
+                    <button onClick={() => setSelectedDependencyFile(null)}>
+                      Close
+                    </button>
+                  </div>
+                  <div className="dependency-inspector-stats">
+                    <div>
+                      <span> {outgoingDependencies.length} </span>
+                      <span> Outgoing </span>
+                    </div>
+
+                    <div>
+                      <span> {incomingDependencies.length} </span>
+                      <span> Incoming </span>
+                    </div>
+                  </div>
+
+                  <div className="dependency-inspector-connections">
+                    <div>
+                      <h4>Depends on</h4>
+
+                      {outgoingDependencies.length > 0 ? (
+                        outgoingDependencies.map((file, index) => (
+                          <button
+                            key={`${file}-${index}`}
+                            onClick={() => setSelectedDependencyFile(file)}
+                          >
+                            {file}
+                          </button>
+                        ))
+                      ) : (
+                        <p>No outgoing dependencies.</p>
+                      )}
+                    </div>
+
+                    <div>
+                      <h4>Used by</h4>
+
+                      {incomingDependencies.length > 0 ? (
+                        incomingDependencies.map((file, index) => (
+                          <button
+                            key={`${file}-${index}`}
+                            onClick={() => setSelectedDependencyFile(file)}
+                          >
+                            {file}
+                          </button>
+                        ))
+                      ) : (
+                        <p>No incoming dependencies.</p>
+                      )}
+                    </div>
+                  </div>
+                </div>
               )}
             </section>
           </div>

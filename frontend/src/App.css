@@ -1,5 +1,3 @@
-
-
 :root {
   --background-primary: #141612;
   --background-sidebar: #191c17;
@@ -22,10 +20,11 @@
   --radius-large: 14px;
 }
 
-
 * {
   box-sizing: border-box;
-  cursor: url("/crosshair.svg") 16 16, crosshair;
+  cursor:
+    url("/crosshair.svg") 16 16,
+    crosshair;
 }
 
 body {
@@ -43,15 +42,21 @@ button {
 
 input,
 textarea {
-  cursor: url("/text.svg") 16 16, text;
+  cursor:
+    url("/text.svg") 16 16,
+    text;
 }
 
 [draggable="true"] {
-  cursor: url("/move.svg") 16 16, move;
+  cursor:
+    url("/move.svg") 16 16,
+    move;
 }
 
 button:disabled {
-  cursor: url("/not-allowed.svg") 16 16, not-allowed;
+  cursor:
+    url("/not-allowed.svg") 16 16,
+    not-allowed;
 }
 
 button:focus-visible {
@@ -63,8 +68,6 @@ button:focus-visible {
   background: var(--accent-primary);
   color: var(--accent-text);
 }
-
-
 
 .app {
   min-height: 100vh;
@@ -96,7 +99,6 @@ button:focus-visible {
   margin: 0 auto;
   padding: 48px 44px;
 }
-
 
 .sidebar {
   width: 250px;
@@ -279,7 +281,6 @@ button:focus-visible {
   fill: none;
 }
 
-
 .project-overview {
   margin-bottom: 40px;
 }
@@ -342,7 +343,6 @@ button:focus-visible {
   box-shadow: none;
 }
 
-
 .overview-stats {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
@@ -388,7 +388,6 @@ button:focus-visible {
   color: var(--text-secondary);
   font-size: 13px;
 }
-
 
 .category-list {
   display: grid;
@@ -458,7 +457,6 @@ button:focus-visible {
   font-size: 12px;
 }
 
-
 .exploration-section h2 {
   font-size: 19px;
   font-weight: 600;
@@ -515,7 +513,6 @@ button:focus-visible {
   font-size: 13px;
   line-height: 1.6;
 }
-
 
 .extension-list {
   display: grid;
@@ -633,8 +630,19 @@ button:focus-visible {
   display: flex;
   align-items: center;
   gap: 12px;
+  width: 100%;
   padding: 14px 16px;
+  border: none;
   background: var(--background-hover);
+  color: var(--text-primary);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background 160ms ease;
+}
+
+.dependency-group-header:hover {
+  background: var(--background-active);
 }
 
 .dependency-file-icon {
@@ -688,9 +696,16 @@ button:focus-visible {
   display: flex;
   align-items: center;
   gap: 12px;
+  width: 100%;
   padding: 11px 8px;
+  border: none;
   border-bottom: 1px solid var(--border-subtle);
   border-radius: 5px;
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
   transition: background 160ms ease;
 }
 
@@ -716,4 +731,121 @@ button:focus-visible {
   padding: 20px 0;
   color: var(--text-muted);
   font-size: 13px;
+}
+
+.dependency-inspector {
+  margin-top: 24px;
+  padding: 22px;
+  border: 1px solid var(--border-primary);
+  border-radius: var(--radius-medium);
+  background: var(--background-primary);
+}
+
+.dependency-inspector-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.dependency-inspector-header h3 {
+  margin: 8px 0 4px;
+  font-size: 18px;
+}
+
+.dependency-inspector-header p:last-child {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.dependency-inspector-header button {
+  padding: 7px 12px;
+  border: 1px solid var(--border-primary);
+  border-radius: var(--radius-small);
+  background: var(--background-surface);
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.dependency-inspector-stats {
+  display: flex;
+  gap: 12px;
+  margin: 22px 0;
+}
+
+.dependency-inspector-stats div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 110px;
+  padding: 14px;
+  border: 1px solid var(--border-primary);
+  border-radius: var(--radius-small);
+  background: var(--background-surface);
+}
+
+.dependency-inspector-stats span:first-child {
+  color: var(--accent-primary);
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.dependency-inspector-stats span:last-child {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.dependency-inspector-connections {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.dependency-inspector-connections h4 {
+  margin: 0 0 12px;
+  font-size: 13px;
+}
+
+.dependency-inspector-connections button {
+  display: block;
+  width: 100%;
+  margin-bottom: 6px;
+  padding: 9px 11px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-small);
+  background: var(--background-surface);
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 12px;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  transition:
+    background 160ms ease,
+    border-color 160ms ease;
+}
+
+.dependency-inspector-connections button:hover {
+  border-color: var(--accent-primary);
+  background: var(--background-hover);
+  color: var(--text-primary);
+}
+
+.dependency-inspector-connections p {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+@media (max: width 700px) {
+  .dependency-inspector-connections {
+    grid-template-columns: 1fr;
+  }
+}
+
+.dependency-inspector{
+  scroll-margin-top: 24px;
 }
